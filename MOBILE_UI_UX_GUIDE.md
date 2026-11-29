@@ -14,8 +14,8 @@ Dokumen ini menjadi acuan saat merancang atau mengubah antarmuka mobile. Gamepla
 
 - Terapkan pendekatan mobile-first dengan breakpoint Tailwind yang sudah dipakai (`sm`, `md`, `lg`). Jangan menganggap ukuran perangkat hanya berdasarkan nama model.
 - Jadikan lebar sekitar **320 CSS px** sebagai batas uji untuk layout sempit. Pastikan nama panjang, soal, dialog, dan tombol tidak menyebabkan scroll horizontal.
-- Area pertandingan saat ini menggunakan `100dvh` dan layout vertikal. Pertahankan viewport dinamis agar browser mobile dapat menyesuaikan tinggi ketika chrome browser berubah.
-- Uji portrait sebagai orientasi utama dan landscape sebagai kondisi tambahan. Pada layar pendek, pertahankan urutan penting: status pertandingan, arena, soal, numpad, lalu kontrol sekunder.
+- Area pertandingan menggunakan `100dvh`; portrait memakai susunan vertikal, sementara landscape pendek menempatkan arena di kiri dan soal/numpad di kanan. Pertahankan viewport dinamis agar browser mobile dapat menyesuaikan tinggi ketika chrome browser berubah.
+- Uji portrait sebagai orientasi utama dan landscape sebagai kondisi tambahan. Pada layar pendek, pertahankan timer, soal aktif, display jawaban, semua tombol angka, ENTER, dan kontrol keluar tetap terlihat.
 - Jangan membuat elemen fixed menutupi keyboard, tombol browser, atau kontrol utama. Modal panjang harus dapat discroll di dalam modal.
 - Gunakan utility safe area (`safe-pt`, `safe-pb`, `safe-px`) untuk layar dengan notch atau home indicator. Pertahankan ruang tap di tepi layar.
 

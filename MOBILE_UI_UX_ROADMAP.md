@@ -15,24 +15,24 @@ Roadmap ini memecah panduan [MOBILE_UI_UX_GUIDE.md](./MOBILE_UI_UX_GUIDE.md) men
 
 ## P1 — Pastikan arena pertandingan muat
 
-**Status: berikutnya**
+**Status: selesai**
 
-- Periksa game pada portrait dengan viewport pendek dan landscape.
-- Pastikan status skor/timer, arena, soal, display input, numpad, serta tombol keluar tampil dan tidak bertumpuk.
-- Kurangi jarak dan dekorasi sebelum mengecilkan soal atau area input.
-- Uji safe area dan fullscreen native/simulasi.
+- Buat layout landscape khusus: arena di kiri, soal dan numpad di kanan, HUD dan kontrol keluar tetap terlihat.
+- Ringkas metadata sekunder pada landscape sangat pendek agar soal dan seluruh tombol numpad memperoleh ruang yang cukup.
+- Pertahankan layout portrait yang sudah responsif.
 
-**Kriteria selesai:** pemain dapat membaca soal, memasukkan jawaban, dan melihat timer pada viewport 320×640, 360×740, 390×844, serta landscape 844×390.
+**Kriteria selesai:** pemain dapat membaca soal, memasukkan jawaban, dan melihat timer pada viewport 320×640, 360×740, 390×844, serta landscape 844×390. Screenshot dan bounding box diperiksa; tidak ada elemen inti yang keluar dari viewport pada ukuran tersebut. Landscape 640×360 juga diperiksa untuk soal multiline.
 
 ## P2 — Tingkatkan akurasi kontrol sentuh
 
-**Status: direncanakan**
+**Status: implementasi berjalan**
 
 - Ukur target sentuh angka, CLR, minus, ENTER, emote, dan kontrol pertandingan.
-- Perbesar target yang paling sering salah ditekan; targetkan sekitar 44×44 CSS px bila ruang memungkinkan.
+- Perbesar tombol angka, CLR, minus, dan ENTER menjadi minimal 44 px pada portrait, termasuk viewport 320×640.
+- Landscape pendek masih memakai tombol yang lebih kecil karena ruang vertikal; validasi akurasi sentuhnya masih perlu dilakukan pada perangkat.
 - Pastikan area emote tidak menghalangi interaksi arena dan state locked/disabled jelas.
 
-**Kriteria selesai:** kontrol utama mudah ditekan pada layar kecil tanpa salah tekan yang umum, dan seluruh tombol tetap terlihat selama pertandingan.
+**Kriteria selesai:** kontrol utama mudah ditekan pada layar kecil tanpa salah tekan yang umum, dan seluruh tombol tetap terlihat selama pertandingan. Perubahan ukuran portrait sudah diperiksa melalui bounding box; uji akurasi sentuh perangkat nyata masih tersisa.
 
 ## P3 — Aksesibilitas viewport dan gerakan
 
@@ -50,6 +50,7 @@ Roadmap ini memecah panduan [MOBILE_UI_UX_GUIDE.md](./MOBILE_UI_UX_GUIDE.md) men
 
 - Periksa halaman menu, matchmaking, game, login, hasil, dan dialog pada Safari iOS serta Chrome Android.
 - Periksa portrait/landscape, viewport pendek, safe area, keyboard virtual, koneksi lambat, dan prefers-reduced-motion.
+- Verifikasi fullscreen native/fallback dan safe area pada perangkat mobile nyata.
 - Pantau performa Canvas/animasi pada perangkat kelas menengah.
 - Catat screenshot dan isu visual yang tersisa untuk prioritas berikutnya.
 

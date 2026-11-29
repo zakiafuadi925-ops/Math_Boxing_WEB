@@ -141,6 +141,126 @@ button {
   will-change: transform, opacity;
 }
 
+/* Keep the match controls visible on phones held in landscape. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .game-screen {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
+    grid-template-rows: auto minmax(0, auto) minmax(0, 1fr) auto;
+    grid-template-areas:
+      "hud hud"
+      "combo question"
+      "arena keypad"
+      "footer footer";
+    gap: 4px !important;
+    width: 100%;
+    max-width: none;
+    padding: max(4px, env(safe-area-inset-top, 0px)) max(4px, env(safe-area-inset-right, 0px)) max(4px, env(safe-area-inset-bottom, 0px)) max(4px, env(safe-area-inset-left, 0px));
+  }
+
+  .game-hud { grid-area: hud; }
+  .game-combo { grid-area: combo; display: none; }
+  .game-arena {
+    grid-area: arena;
+    min-height: 0 !important;
+    max-height: none !important;
+    height: 100%;
+  }
+  .game-question { grid-area: question; min-width: 0; }
+  .game-keypad { grid-area: keypad; min-height: 0; }
+  .game-footer { grid-area: footer; }
+
+  .game-keypad > div {
+    height: 100%;
+    max-width: none;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 4px;
+    border-radius: 12px;
+  }
+
+  .game-keypad > div > div:first-child {
+    min-height: 25px;
+    height: 25px;
+    margin: 0;
+    padding: 1px 8px;
+  }
+
+  .game-keypad > div > div:nth-child(2) {
+    flex: 1;
+    min-height: 0;
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+    gap: 2px;
+  }
+
+  .game-keypad > div > div:nth-child(2) button {
+    height: auto;
+    min-height: 0;
+    border-radius: 8px;
+    font-size: 16px;
+  }
+
+  .game-keypad > div > div:nth-child(3) {
+    margin: 0;
+    flex: 0 0 29px;
+  }
+
+  .game-keypad > div > div:nth-child(3) button {
+    height: 100%;
+    min-height: 0;
+    border-radius: 8px;
+    font-size: 12px;
+  }
+
+  .game-question > div {
+    max-width: none;
+    padding: 5px 7px;
+  }
+
+  .game-question > div > div:first-child {
+    gap: 3px;
+    margin-bottom: 3px;
+  }
+
+  .game-question > div > div:first-child > span {
+    font-size: 9px;
+    padding-left: 5px;
+    padding-right: 5px;
+  }
+
+  .game-question h2 { font-size: clamp(14px, 2.5vw, 19px); }
+  .game-question > div > div:last-child { margin-top: 3px; }
+}
+
+@media (orientation: portrait) {
+  .game-keypad > div > div:nth-child(2) button,
+  .game-keypad > div > div:nth-child(3) button {
+    min-height: 44px;
+  }
+}
+
+@media (orientation: portrait) and (max-height: 680px) {
+  .game-question > div > div:last-child { display: none; }
+  .game-question > div > div:first-child > div > span:last-child { display: none; }
+  .game-question > div > div:nth-child(2) > span { display: none; }
+}
+
+@media (orientation: landscape) and (max-height: 400px) {
+  .game-screen {
+    grid-template-columns: minmax(0, 1.1fr) minmax(260px, 0.9fr);
+  }
+
+  .game-keypad > div > div:first-child { height: 22px; min-height: 22px; }
+  .game-keypad > div > div:nth-child(3) { flex-basis: 25px; }
+  .game-keypad > div > div:nth-child(2) button { font-size: 14px; }
+  .game-question > div > div:last-child { display: none; }
+  .game-question > div > div:first-child > div > span:last-child { display: none; }
+  .game-question > div > div:first-child > div { flex-wrap: nowrap; }
+  .game-question > div > div:nth-child(2) > span { display: none; }
+  .game-question > div > div:nth-child(2) { min-height: 0; }
+}
+
 @keyframes starburst-ring {
   0% {
     transform: translate3d(-50%, -50%, 0) scale(0.3);

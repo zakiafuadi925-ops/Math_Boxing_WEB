@@ -12,6 +12,8 @@ Catatan perubahan penting untuk Math Boxing WEB. Semua perubahan di bawah masih 
 - Skrip satu arah untuk memindahkan koleksi Supabase lama dan email akun Auth ke MongoDB.
 - Panduan agent, skill project, arsitektur, dan runbook migrasi.
 - Roadmap peningkatan UI/UX mobile.
+- Layout pertandingan khusus landscape pendek agar arena, soal, numpad, timer, dan tombol keluar terlihat bersamaan.
+- Target sentuh tombol numpad portrait diperbesar menjadi minimal 44 CSS px.
 
 ### Changed
 
@@ -19,6 +21,8 @@ Catatan perubahan penting untuk Math Boxing WEB. Semua perubahan di bawah masih 
 - Konfigurasi runtime berpindah ke MongoDB dan Google OAuth. Environment Supabase hanya diperlukan saat menjalankan migrasi satu kali.
 - Login akun menjadi Google OAuth; password dan sesi Supabase tidak dipindahkan.
 - Header, navigasi tab, dan banner utama menu menyesuaikan ruang horizontal pada layar mobile.
+- Kartu soal dan numpad menyesuaikan ruang landscape; metadata sekunder diringkas pada viewport yang sangat pendek.
+- Metadata soal sekunder diringkas pada portrait pendek agar numpad 44 px dan footer tetap muat.
 
 ### Removed
 

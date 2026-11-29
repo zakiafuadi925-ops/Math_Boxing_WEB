@@ -1498,12 +1498,12 @@ export default function App() {
 
       {stage === "in_game" && currentQuestion && (
         <div
-          className={`w-full max-w-lg mx-auto h-[100dvh] max-h-[100dvh] flex flex-col justify-between p-1.5 sm:p-2.5 safe-pt safe-pb safe-px overflow-hidden select-none relative gap-1 sm:gap-1.5 transition-transform ${shakeClass} ${
+          className={`game-screen w-full max-w-lg mx-auto h-[100dvh] max-h-[100dvh] flex flex-col justify-between p-1.5 sm:p-2.5 safe-pt safe-pb safe-px overflow-hidden select-none relative gap-1 sm:gap-1.5 transition-transform ${shakeClass} ${
             isFullscreen || isSimulatedFullscreen ? "fixed inset-0 z-50 bg-slate-950" : ""
           }`}
         >
           {/* 1. Compact Arcade Combat Header */}
-          <div className="bg-slate-900/95 border border-slate-800 rounded-xl px-2.5 py-1 sm:py-1.5 flex items-center justify-between shadow-lg shrink-0">
+          <div className="game-hud bg-slate-900/95 border border-slate-800 rounded-xl px-2.5 py-1 sm:py-1.5 flex items-center justify-between shadow-lg shrink-0">
             {/* P1 Score & Avatar */}
             <div className="flex items-center gap-1.5 sm:gap-2">
               <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-red-500 flex items-center justify-center font-arcade font-black text-xs text-slate-950 shadow-sm shrink-0">
@@ -1566,7 +1566,7 @@ export default function App() {
           </div>
 
           {/* 2. Real-Time Boxing Ring Stage with Integrated Emotes & Combos */}
-          <ComboTracker combo={p1.combo} lastBonusPoints={lastBonusPoints} compact={true} />
+          <div className="game-combo"><ComboTracker combo={p1.combo} lastBonusPoints={lastBonusPoints} compact={true} /></div>
           <BoxerCanvas
             p1={p1}
             p2={p2}
@@ -1577,12 +1577,12 @@ export default function App() {
           />
 
           {/* 3. Math Question Card */}
-          <div className="shrink-0">
+          <div className="game-question shrink-0">
             <QuestionCard question={currentQuestion} levelingStreak={levelingStreak} />
           </div>
 
           {/* 4. Ergonomic Responsive Numpad */}
-          <div className="shrink-0">
+          <div className="game-keypad shrink-0">
             <Numpad
               onSubmitAnswer={handleAnswerSubmitted}
               isLocked={isNumpadLocked}
@@ -1590,7 +1590,7 @@ export default function App() {
           </div>
 
           {/* 5. Minimalistic Match Controls Footer */}
-          <div className="flex items-center justify-between text-[10px] text-slate-500 px-1 shrink-0">
+          <div className="game-footer flex items-center justify-between text-[10px] text-slate-500 px-1 shrink-0">
             <button
               onClick={handleExitMatch}
               className="hover:text-rose-400 active:text-rose-300 transition flex items-center gap-1 font-semibold"
