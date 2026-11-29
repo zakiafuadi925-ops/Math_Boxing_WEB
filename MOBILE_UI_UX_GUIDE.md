@@ -40,7 +40,7 @@ Jika tinggi viewport tidak cukup, kompres jarak dan elemen dekoratif terlebih da
 
 ## Sentuhan, numpad, dan keyboard
 
-- Targetkan area sentuh sekitar **44 × 44 CSS px** bila ruang memungkinkan. Numpad pertandingan sekarang sengaja padat dan sebagian tombolnya lebih kecil; ketika memperbaikinya, utamakan ukuran tombol yang bisa ditekan akurat dan gunakan ruang arena/dekorasi sebagai penyesuaian.
+- Pertahankan target sentuh minimum **44 × 44 CSS px** untuk numpad, emote, fullscreen, dan kontrol keluar selama layout masih muat. Pada landscape sangat pendek, numpad memakai enam kolom agar target tap tidak ikut mengecil.
 - Beri jarak yang cukup antar tombol untuk mengurangi salah tekan. Pastikan CLR, minus, angka nol, dan ENTER mudah dibedakan.
 - Tampilkan state normal, ditekan, disabled, dan terkunci. State lock satu detik harus jelas, tetapi tidak menghalangi pemain membaca timer atau pesan penting.
 - Gunakan `touch-action: manipulation` pada kontrol yang memang menerima tap. Hindari gesture khusus yang mengambil alih scroll browser di halaman menu.
@@ -67,7 +67,7 @@ Jika tinggi viewport tidak cukup, kompres jarak dan elemen dekoratif terlebih da
 ## Safe area, viewport, dan zoom
 
 - `index.html` memakai `viewport-fit=cover`; gunakan safe-area inset untuk elemen yang menempel pada tepi.
-- Meta viewport saat ini menetapkan `maximum-scale=1.0` dan `user-scalable=no`. Perlakukan ini sebagai batasan implementasi yang perlu ditinjau, bukan pola yang harus ditiru. Jangan menambah pembatasan zoom; bila mengubahnya, uji ulang fullscreen, input, dan layout pada Safari iOS serta browser Android.
+- Meta viewport mengizinkan pembesaran halaman. Jangan menambah `maximum-scale` atau `user-scalable=no`; validasi pembesaran teks dan layout pada Safari iOS serta browser Android.
 - Uji fullscreen native dan fallback simulasi. Pastikan keluar fullscreen tetap mungkin dan konten tidak terpotong oleh notch/home indicator.
 - Gunakan `100dvh` untuk layar game; hindari mengandalkan `100vh` saja pada browser mobile modern.
 

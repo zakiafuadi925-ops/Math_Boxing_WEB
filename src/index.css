@@ -47,6 +47,11 @@ button {
   -webkit-tap-highlight-color: transparent;
 }
 
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid #fbbf24;
+  outline-offset: 3px;
+}
+
 /* Custom glow effects for Boxing Ring UI */
 .glow-gold {
   box-shadow: 0 0 15px rgba(234, 179, 8, 0.35);
@@ -169,6 +174,9 @@ button {
   .game-question { grid-area: question; min-width: 0; }
   .game-keypad { grid-area: keypad; min-height: 0; }
   .game-footer { grid-area: footer; }
+  .game-hud > div:nth-child(2) > button { width: 44px; height: 44px; padding: 0; }
+  .game-footer button { min-height: 44px; padding: 0 6px; }
+  .game-emotes button { width: 44px; height: 44px; }
 
   .game-keypad > div {
     height: 100%;
@@ -190,9 +198,25 @@ button {
   .game-keypad > div > div:nth-child(2) {
     flex: 1;
     min-height: 0;
-    grid-template-rows: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    grid-template-areas: "n7 n8 n9 clr" "n4 n5 n6 zero" "n1 n2 n3 minus";
     gap: 2px;
   }
+
+  .game-numpad-grid > button:nth-child(1) { grid-area: n7; }
+  .game-numpad-grid > button:nth-child(2) { grid-area: n8; }
+  .game-numpad-grid > button:nth-child(3) { grid-area: n9; }
+  .game-numpad-grid > button:nth-child(4) { grid-area: n4; }
+  .game-numpad-grid > button:nth-child(5) { grid-area: n5; }
+  .game-numpad-grid > button:nth-child(6) { grid-area: n6; }
+  .game-numpad-grid > button:nth-child(7) { grid-area: n1; }
+  .game-numpad-grid > button:nth-child(8) { grid-area: n2; }
+  .game-numpad-grid > button:nth-child(9) { grid-area: n3; }
+  .game-numpad-grid > button:nth-child(10) { grid-area: clr; }
+  .game-numpad-grid > button:nth-child(11) { grid-area: zero; }
+  .game-numpad-grid > button:nth-child(12) { grid-area: minus; }
+  .game-numpad-grid button { min-width: 44px; }
 
   .game-keypad > div > div:nth-child(2) button {
     height: auto;
@@ -203,7 +227,8 @@ button {
 
   .game-keypad > div > div:nth-child(3) {
     margin: 0;
-    flex: 0 0 29px;
+    flex: 0 0 44px;
+    flex-shrink: 0;
   }
 
   .game-keypad > div > div:nth-child(3) button {
@@ -234,6 +259,22 @@ button {
 }
 
 @media (orientation: portrait) {
+  .game-hud > div:nth-child(2) > button {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+  }
+
+  .game-emotes button {
+    width: 44px;
+    height: 44px;
+  }
+
+  .game-footer button {
+    min-height: 44px;
+    padding: 0 8px;
+  }
+
   .game-keypad > div > div:nth-child(2) button,
   .game-keypad > div > div:nth-child(3) button {
     min-height: 44px;
@@ -252,13 +293,29 @@ button {
   }
 
   .game-keypad > div > div:first-child { height: 22px; min-height: 22px; }
-  .game-keypad > div > div:nth-child(3) { flex-basis: 25px; }
+  .game-keypad > div > div:nth-child(3) { flex-basis: 44px; }
+  .game-keypad > div > div:nth-child(2) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    grid-template-areas: "n7 n8 n9 n4 n5 n6" "n1 n2 n3 clr zero minus";
+  }
   .game-keypad > div > div:nth-child(2) button { font-size: 14px; }
+  .game-emotes button { width: 44px; height: 44px; }
   .game-question > div > div:last-child { display: none; }
-  .game-question > div > div:first-child > div > span:last-child { display: none; }
+  .game-question > div > div:first-child { display: none; }
   .game-question > div > div:first-child > div { flex-wrap: nowrap; }
   .game-question > div > div:nth-child(2) > span { display: none; }
-  .game-question > div > div:nth-child(2) { min-height: 0; }
+  .game-question > div { padding: 1px 4px; }
+  .game-question > div > div:nth-child(2) { min-height: 0 !important; padding: 2px; }
+  .game-question h2 { font-size: clamp(14px, 2.5vw, 16px); }
+  .game-question > div > div:nth-child(2) > div {
+    max-height: 26px;
+    max-width: 100%;
+    margin-top: 1px;
+    padding: 1px;
+    gap: 2px;
+  }
+  .game-question > div > div:nth-child(2) > div > span { font-size: 14px !important; }
 }
 
 @keyframes starburst-ring {
@@ -279,5 +336,15 @@ button {
 .animate-starburst {
   animation: starburst-ring 0.5s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
   will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation: none !important;
+    transition: none !important;
+  }
 }
 

@@ -25,24 +25,24 @@ Roadmap ini memecah panduan [MOBILE_UI_UX_GUIDE.md](./MOBILE_UI_UX_GUIDE.md) men
 
 ## P2 — Tingkatkan akurasi kontrol sentuh
 
-**Status: implementasi berjalan**
+**Status: implementasi selesai; validasi perangkat tertunda**
 
-- Ukur target sentuh angka, CLR, minus, ENTER, emote, dan kontrol pertandingan.
-- Perbesar tombol angka, CLR, minus, dan ENTER menjadi minimal 44 px pada portrait, termasuk viewport 320×640.
-- Landscape pendek masih memakai tombol yang lebih kecil karena ruang vertikal; validasi akurasi sentuhnya masih perlu dilakukan pada perangkat.
-- Pastikan area emote tidak menghalangi interaksi arena dan state locked/disabled jelas.
+- Perbesar tombol angka, CLR, minus, ENTER, emote, fullscreen, dan kontrol keluar menjadi minimal 44×44 CSS px bila ruang memungkinkan.
+- Susun numpad menjadi enam kolom dan dua baris pada landscape maksimal 400 px agar kontrol tetap 44 px tanpa memotong soal.
+- Verifikasi tap angka dan CLR pada emulasi; pastikan state disabled/locked tetap terbaca.
+- Uji akurasi dan kenyamanan kontrol pada perangkat fisik masih tersisa.
 
-**Kriteria selesai:** kontrol utama mudah ditekan pada layar kecil tanpa salah tekan yang umum, dan seluruh tombol tetap terlihat selama pertandingan. Perubahan ukuran portrait sudah diperiksa melalui bounding box; uji akurasi sentuh perangkat nyata masih tersisa.
+**Kriteria selesai:** kontrol utama mudah ditekan pada layar kecil tanpa salah tekan yang umum, dan seluruh tombol tetap terlihat selama pertandingan. Bounding box minimal 44×44 sudah diperiksa di portrait 320×640 dan landscape 640×360 serta 844×390; uji akurasi perangkat fisik masih tersisa.
 
 ## P3 — Aksesibilitas viewport dan gerakan
 
-**Status: direncanakan**
+**Status: implementasi berjalan**
 
-- Tinjau `maximum-scale=1.0` dan `user-scalable=no` pada `index.html`; pertahankan kemampuan zoom bila tidak ada alasan teknis teruji untuk membatasinya.
-- Tambahkan dukungan `prefers-reduced-motion` pada shake, kilatan, dan animasi dekoratif tanpa menghilangkan informasi status.
-- Pastikan focus indicator, urutan keyboard, label ikon, kontras, dan pesan status tetap baik.
+- Hapus pembatas zoom, set bahasa dokumen ke Indonesia, dan tampilkan focus indicator yang jelas.
+- Hormati `prefers-reduced-motion` untuk animasi CSS dan screen shake; status tetap terlihat tanpa animasi.
+- Audit urutan keyboard, label ikon, kontras, dan pesan status masih berjalan.
 
-**Kriteria selesai:** zoom teks tidak memotong aksi utama; gerakan dapat dikurangi; kontrol tetap dapat digunakan dengan keyboard.
+**Kriteria selesai:** zoom teks tidak memotong aksi utama; gerakan dapat dikurangi; kontrol tetap dapat digunakan dengan keyboard. Meta viewport, reduced-motion CSS, dan fokus keyboard sudah diperiksa di emulasi; audit aksesibilitas penuh dan perangkat nyata masih tersisa.
 
 ## P4 — Validasi perangkat dan polish
 

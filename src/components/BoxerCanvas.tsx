@@ -150,6 +150,7 @@ export const BoxerCanvas: React.FC<BoxerCanvasProps> = memo(({
 
   // Screen-shake & Rope Spring references
   const shakeRef = useRef(0);
+  const prefersReducedMotionRef = useRef(false);
   const ropeSpringRef = useRef({
     p1Offset: 0,
     p1Vel: 0,
@@ -170,7 +171,9 @@ export const BoxerCanvas: React.FC<BoxerCanvasProps> = memo(({
 
   // Spawn visual impact particles
   const spawnHitFX = (targetX: number, targetY: number, isCrit: boolean, punchType: string, targetDir: number) => {
-    shakeRef.current = isCrit ? 9 : 5;
+    if (!prefersReducedMotionRef.current) {
+      shakeRef.current = isCrit ? 9 : 5;
+    }
 
     // Trigger ring rope rebound and smooth organic boxer recoil
     if (targetDir > 0) {
@@ -405,6 +408,14 @@ export const BoxerCanvas: React.FC<BoxerCanvasProps> = memo(({
     const ctx = canvas.getContext('2d', { alpha: false });
     if (!ctx) return;
 
+    const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const syncMotionPreference = (event: MediaQueryListEvent | MediaQueryList) => {
+      prefersReducedMotionRef.current = event.matches;
+      if (event.matches) shakeRef.current = 0;
+    };
+    syncMotionPreference(motionPreference);
+    motionPreference.addEventListener('change', syncMotionPreference);
+
     let animId: number;
     let time = 0;
     let lastRenderTime = performance.now();
@@ -452,7 +463,7 @@ export const BoxerCanvas: React.FC<BoxerCanvasProps> = memo(({
 
       // Update Screen Shake
       ctx.save();
-      if (shakeRef.current > 0.3) {
+      if (!prefersReducedMotionRef.current && shakeRef.current > 0.3) {
         const shakeX = (Math.random() - 0.5) * shakeRef.current;
         const shakeY = (Math.random() - 0.5) * shakeRef.current;
         ctx.translate(shakeX, shakeY);
@@ -673,6 +684,7 @@ export const BoxerCanvas: React.FC<BoxerCanvasProps> = memo(({
 
     return () => {
       cancelAnimationFrame(animId);
+      motionPreference.removeEventListener('change', syncMotionPreference);
     };
   }, []); // Run ONCE mounted, read state from refs for ultimate 60-120fps smoothness
 
@@ -789,7 +801,7 @@ export const BoxerCanvas: React.FC<BoxerCanvasProps> = memo(({
 
       {/* Bottom Floating Micro Emote Trigger Buttons */}
       {onTriggerEmote && (
-        <div className="absolute bottom-1.5 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1 bg-slate-950/85 p-1 rounded-full border border-slate-700/60 shadow-md">
+        <div className="game-emotes absolute bottom-1.5 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1 bg-slate-950/85 p-1 rounded-full border border-slate-700/60 shadow-md">
           {[
             { id: 'taunt_crown' as const, emoji: '👑', label: 'Juara' },
             { id: 'taunt_flex' as const, emoji: '💪', label: 'Otot' },

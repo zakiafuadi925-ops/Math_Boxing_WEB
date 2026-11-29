@@ -85,7 +85,7 @@ export const Numpad: React.FC<NumpadProps> = memo(({ onSubmitAnswer, isLocked, d
       </div>
 
       {/* Calculator Buttons Grid */}
-      <div className="grid grid-cols-3 gap-1 sm:gap-1.5">
+      <div className="game-numpad-grid grid grid-cols-3 gap-1 sm:gap-1.5">
         {['7', '8', '9', '4', '5', '6', '1', '2', '3'].map((num) => (
           <button
             key={num}

@@ -13,7 +13,7 @@ Catatan perubahan penting untuk Math Boxing WEB. Semua perubahan di bawah masih 
 - Panduan agent, skill project, arsitektur, dan runbook migrasi.
 - Roadmap peningkatan UI/UX mobile.
 - Layout pertandingan khusus landscape pendek agar arena, soal, numpad, timer, dan tombol keluar terlihat bersamaan.
-- Target sentuh tombol numpad portrait diperbesar menjadi minimal 44 CSS px.
+- Target sentuh numpad, emote, fullscreen, dan kontrol keluar diperbesar menjadi 44 CSS px pada portrait dan landscape pendek.
 
 ### Changed
 
@@ -23,6 +23,9 @@ Catatan perubahan penting untuk Math Boxing WEB. Semua perubahan di bawah masih 
 - Header, navigasi tab, dan banner utama menu menyesuaikan ruang horizontal pada layar mobile.
 - Kartu soal dan numpad menyesuaikan ruang landscape; metadata sekunder diringkas pada viewport yang sangat pendek.
 - Metadata soal sekunder diringkas pada portrait pendek agar numpad 44 px dan footer tetap muat.
+- Numpad landscape sangat pendek memakai enam kolom untuk mempertahankan tinggi target tap tanpa menyembunyikan soal.
+- Meta viewport mengizinkan zoom, bahasa dokumen mengikuti Bahasa Indonesia, dan fokus keyboard mendapat outline yang jelas.
+- Preferensi reduced motion menghentikan animasi CSS dekoratif serta screen shake Canvas.
 
 ### Removed
 
