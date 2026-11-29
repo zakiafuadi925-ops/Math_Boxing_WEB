@@ -1,9 +1,8 @@
 -- ==============================================================================
--- MATH BOXING ONLINE - PRODUCTION DATABASE SCHEMA & AUTHENTICATION MIGRATION
+-- LEGACY SUPABASE SCHEMA - REFERENCE FOR ONE-TIME DATA MIGRATION ONLY
 -- ==============================================================================
--- File: supabase_schema.sql
--- Run this script in the Supabase SQL Editor to establish relational integrity,
--- foreign keys, automatic user synchronization triggers, and RLS policies.
+-- File retained to document the source collections and fields used by
+-- scripts/migrateSupabaseToMongo.ts. It is no longer used by the application.
 -- ==============================================================================
 
 -- 1. Enable UUID Extension

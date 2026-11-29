@@ -24,7 +24,7 @@ import {
   DIAMOND_BUNDLES,
   DiamondBundle,
 } from '../utils/shop';
-import { PlayerProfile } from '../lib/supabase';
+import { PlayerProfile } from '../lib/platform';
 import { audio } from '../utils/audio';
 
 interface ShopModalProps {

@@ -9,9 +9,6 @@ import {
   X,
   Check,
   Flame,
-  Mail,
-  Lock,
-  UserPlus,
   Copy,
   CheckCircle2,
   Edit2,
@@ -22,11 +19,9 @@ import {
 import {
   PlayerProfile,
   signInWithGoogle,
-  signInWithEmail,
-  signUpWithEmail,
   signOutPlayer,
   updatePlayerProfile,
-} from "../lib/supabase";
+} from "../lib/platform";
 import { audio } from "../utils/audio";
 import { getRankTierByScore } from "../utils/ranks";
 
@@ -38,8 +33,6 @@ interface LoginModalProps {
   onUserLogout: () => void;
 }
 
-type AuthMode = "google" | "email_login" | "email_signup";
-
 export const LoginModal: React.FC<LoginModalProps> = ({
   isOpen,
   onClose,
@@ -47,13 +40,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   onUserLogin,
   onUserLogout,
 }) => {
-  const [authMode, setAuthMode] = useState<AuthMode>("google");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [displayName, setDisplayName] = useState("");
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [copiedUuid, setCopiedUuid] = useState(false);
 
   // Edit profile state
@@ -71,46 +59,6 @@ export const LoginModal: React.FC<LoginModalProps> = ({
     } catch (err: any) {
       console.error("Google login error:", err);
       setErrorMessage(err.message || "Gagal masuk dengan Google. Pastikan popup tidak diblokir.");
-      setLoading(false);
-    }
-  };
-
-  const handleEmailAuth = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!email || !password) {
-      setErrorMessage("Email dan password wajib diisi.");
-      return;
-    }
-    if (password.length < 6) {
-      setErrorMessage("Password minimal 6 karakter.");
-      return;
-    }
-
-    try {
-      setLoading(true);
-      setErrorMessage(null);
-      setSuccessMessage(null);
-      audio.playClick();
-
-      if (authMode === "email_signup") {
-        const user = await signUpWithEmail(email, password, displayName);
-        if (user) {
-          onUserLogin(user);
-          setSuccessMessage("Pendaftaran berhasil! Akun Anda telah siap.");
-        } else {
-          setSuccessMessage("Pendaftaran terkirim! Silakan cek email jika verifikasi diaktifkan.");
-        }
-      } else {
-        const user = await signInWithEmail(email, password);
-        if (user) {
-          onUserLogin(user);
-          onClose();
-        }
-      }
-    } catch (err: any) {
-      console.error("Email auth error:", err);
-      setErrorMessage(err.message || "Autentikasi gagal. Periksa kembali email dan password Anda.");
-    } finally {
       setLoading(false);
     }
   };
@@ -350,69 +298,14 @@ export const LoginModal: React.FC<LoginModalProps> = ({
               </p>
             </div>
 
-            {/* Auth Navigation Tabs */}
-            <div className="flex p-1 bg-slate-950 rounded-2xl border border-slate-800 text-xs font-bold">
-              <button
-                type="button"
-                onClick={() => {
-                  setAuthMode("google");
-                  setErrorMessage(null);
-                }}
-                className={`flex-1 py-2 rounded-xl transition flex items-center justify-center gap-1.5 ${
-                  authMode === "google"
-                    ? "bg-blue-600 text-white shadow-md"
-                    : "text-slate-400 hover:text-white"
-                }`}
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                Google
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setAuthMode("email_login");
-                  setErrorMessage(null);
-                }}
-                className={`flex-1 py-2 rounded-xl transition flex items-center justify-center gap-1.5 ${
-                  authMode === "email_login"
-                    ? "bg-blue-600 text-white shadow-md"
-                    : "text-slate-400 hover:text-white"
-                }`}
-              >
-                <Mail className="w-3.5 h-3.5" />
-                Masuk Email
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setAuthMode("email_signup");
-                  setErrorMessage(null);
-                }}
-                className={`flex-1 py-2 rounded-xl transition flex items-center justify-center gap-1.5 ${
-                  authMode === "email_signup"
-                    ? "bg-blue-600 text-white shadow-md"
-                    : "text-slate-400 hover:text-white"
-                }`}
-              >
-                <UserPlus className="w-3.5 h-3.5" />
-                Daftar Baru
-              </button>
-            </div>
-
             {/* Error / Success feedback */}
             {errorMessage && (
               <div className="p-3 bg-rose-950/80 border border-rose-500/60 rounded-xl text-rose-300 text-xs font-semibold">
                 {errorMessage}
               </div>
             )}
-            {successMessage && (
-              <div className="p-3 bg-emerald-950/80 border border-emerald-500/60 rounded-xl text-emerald-300 text-xs font-semibold">
-                {successMessage}
-              </div>
-            )}
-
             {/* Google Login Tab */}
-            {authMode === "google" && (
+            <>
               <div className="space-y-4">
                 <button
                   type="button"
@@ -463,85 +356,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                   </ul>
                 </div>
               </div>
-            )}
-
-            {/* Email Form (Login & Register) */}
-            {(authMode === "email_login" || authMode === "email_signup") && (
-              <form onSubmit={handleEmailAuth} className="space-y-3.5 text-left">
-                {authMode === "email_signup" && (
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-300 mb-1">
-                      Nama Petinju (Username)
-                    </label>
-                    <div className="relative">
-                      <User className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                      <input
-                        type="text"
-                        required
-                        value={displayName}
-                        onChange={(e) => setDisplayName(e.target.value)}
-                        placeholder="Contoh: JuaraMatematika"
-                        className="w-full pl-9 pr-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
-                      />
-                    </div>
-                  </div>
-                )}
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">
-                    Email
-                  </label>
-                  <div className="relative">
-                    <Mail className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                    <input
-                      type="email"
-                      required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="nama@email.com"
-                      className="w-full pl-9 pr-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">
-                    Password
-                  </label>
-                  <div className="relative">
-                    <Lock className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                    <input
-                      type="password"
-                      required
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="Minimal 6 karakter"
-                      className="w-full pl-9 pr-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:border-blue-500"
-                    />
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full py-3 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl shadow-lg transition active:scale-95 disabled:opacity-50 mt-2 flex items-center justify-center gap-2"
-                >
-                  {loading ? (
-                    "Memproses..."
-                  ) : authMode === "email_signup" ? (
-                    <>
-                      <UserPlus className="w-4 h-4" />
-                      Daftar Akun Petinju
-                    </>
-                  ) : (
-                    <>
-                      <LogIn className="w-4 h-4" />
-                      Masuk dengan Email
-                    </>
-                  )}
-                </button>
-              </form>
-            )}
+            </>
           </div>
         )}
       </div>

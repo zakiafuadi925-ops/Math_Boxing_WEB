@@ -66,7 +66,7 @@ import {
   LeaderboardEntry,
   fetchGlobalLeaderboard,
   fetchPlayerMatchHistory,
-} from "../lib/supabase";
+} from "../lib/platform";
 import { User, LogIn, ShieldCheck, Timer } from "lucide-react";
 
 interface MainMenuProps {
@@ -1628,7 +1628,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
               <span className="flex items-center gap-1.5 text-emerald-400 font-medium">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                 {isLiveDatabase
-                  ? "Database Supabase Cloud Terhubung"
+                  ? "MongoDB Cloud Terhubung"
                   : "Database Real-time Tersinkron (Auto-Save Active)"}
               </span>
               <span className="text-slate-500 font-arcade text-[10px]">

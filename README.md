@@ -1,142 +1,60 @@
-<div align="center">
+# Math Boxing WEB
 
-  <h1>🥊 Math Boxing WEB 🧮</h1>
-  <p><b>An interactive, real-time web-based mathematical boxing game & logic challenge platform.</b></p>
+Game edukasi matematika berbasis web dengan mode latihan melawan AI, quick match, private room, leaderboard, riwayat pertandingan, dan skin petinju.
 
-  <p>
-    <img src="https://img.shields.io/badge/Status-Production%20Ready-success?style=flat-square" alt="Status" />
-    <img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="License" />
-    <img src="https://img.shields.io/github/languages/top/zakiafuadi925-ops/Math_Boxing_WEB?style=flat-square" alt="Top Language" />
-  </p>
+## Teknologi
 
-</div>
+- React, TypeScript, Vite, dan Express
+- MongoDB untuk profil, leaderboard, riwayat pertandingan, dan metadata room
+- Google OAuth untuk login
+- Socket.IO untuk Presence dan event multiplayer real-time
 
----
+## Menjalankan secara lokal
 
-## 🚀 About The Project
-
-**Math Boxing WEB** is a full-stack gamified web application built to test mathematical reflexes and logical computation under pressure. It combines fast-paced calculation rounds with multiplayer match rooms, secure user profiles, and global leaderboards backed by Supabase.
-link this project -> https://math-boxing-web.vercel.app/
-
----
-
-## 🛠️ Tech Stack
-
-* **Frontend:** React 18, Vite, Tailwind CSS, Recharts, canvas-confetti
-* **Backend:** Node.js, Express, TypeScript
-* **Database & Auth:** Supabase (PostgreSQL, Row Level Security, Triggers)
-
----
-
-## 📂 Project Architecture
-
-```text
-Math_Boxing_WEB/
-├── src/                 # React Single Page Application (Frontend)
-│   ├── components/      # UI components (QuestionCard, Leaderboard, etc.)
-│   └── lib/             # Supabase client & utility helpers
-├── server.ts            # Express backend server & game/match logic
-├── supabase_schema.sql  # Production database schema, triggers, and RLS policies
-└── package.json         # Project dependencies & build scripts
-
-# 🚀 Getting Started & Installation Guide
-
-This guide will walk you through setting up the **Math Boxing WEB** development environment on your local machine.
-
----
-
-## 📋 Prerequisites
-
-Before you begin, ensure you have the following software installed:
-
-- **Node.js**: v18.0.0 or higher
-- **npm**: v9.0.0 or higher (comes bundled with Node.js)
-- **Git**: Latest version
-- A **Supabase** account (for database and authentication setup)
-
----
-
-## 🛠️ Installation Steps
-
-### 1. Clone the Repository
-
-Clone the project from GitHub to your local environment:
-
-```bash
-git clone https://github.com/zakiafuadi925-ops/Math_Boxing_WEB.git
-cd Math_Boxing_WEB
-```
-
-### Install Dependencies
-
-Install all required frontend and backend packages using `npm`:
-
-```bash
-npm install
-```
-
----
-
-## ⚙️ Environment Configuration
-
-1. Create a `.env` file in the root directory of the project:
+1. Gunakan Node.js 18 atau lebih baru dan siapkan database MongoDB (misalnya MongoDB Atlas).
+2. Salin `.env.example` menjadi `.env` dan isi `MONGODB_URI`, `MONGODB_DATABASE`, serta `SESSION_SECRET`.
+3. Buat OAuth Client ID bertipe **Web application** di Google Cloud Console. Tambahkan `http://localhost:3000/auth/google/callback` sebagai Authorized redirect URI, lalu isi `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET`.
+4. Jalankan:
 
    ```bash
-   cp .env.example .env
+   npm install
+   npm run dev
    ```
 
-2. Open the `.env` file and fill in your Supabase project credentials:
+   Buka `http://localhost:3000`.
 
-   ```env
-   # Supabase Configuration
-   VITE_SUPABASE_URL=https://your-project-id.supabase.co
-   VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
+Untuk production, set `APP_URL` ke origin HTTPS publik, atur Authorized JavaScript origin dan redirect URI Google, serta gunakan MongoDB yang dapat diakses dari host aplikasi. Jalankan satu server Node yang persisten karena matchmaking dan game realtime menggunakan koneksi WebSocket.
 
-   # Server Configuration
-   PORT=3000
-   ```
+## Koleksi MongoDB
 
----
+Server membuat index yang diperlukan saat startup. Data disimpan dalam empat koleksi:
 
-## 🗄️ Database Setup (Supabase)
+- `profiles`: identitas Google, profil, skor total, kemenangan, skin
+- `leaderboard`: agregat peringkat
+- `match_history`: ringkasan setiap pertandingan
+- `rooms`: kode room dan statusnya
 
-1. Log in to your [Supabase Dashboard](https://database.new).
-2. Create a new project or select an existing one.
-3. Open the **SQL Editor** from the left navigation menu.
-4. Open the `supabase_schema.sql` file from this project repository.
-5. Copy its entire content, paste it into the Supabase SQL Editor, and click **Run**.
-   *(This step creates all necessary tables, triggers, and RLS policies).*
+## Menyalin data lama dari Supabase
 
----
+Migrasi ini satu arah dan dapat dijalankan sebelum memutus layanan Supabase. Salin `.env.example` menjadi `.env`, lalu isi `SOURCE_SUPABASE_URL`, `SOURCE_SUPABASE_SERVICE_ROLE_KEY`, `MONGODB_URI`, dan `MONGODB_DATABASE`. Service role key hanya digunakan oleh skrip migrasi lokal dan tidak boleh dipasang ke frontend atau deployment aplikasi.
 
-## 🏃 Running the Application
+Jalankan skrip dengan `npm run migrate:supabase`. Skrip menyalin `profiles`, `leaderboard`, `match_history`, dan `rooms` menggunakan ID yang dipertahankan, sehingga dapat dijalankan ulang untuk memperbarui dokumen yang sama. Profil lama diperkaya dengan email dari daftar pengguna Supabase Auth; login Google pertama akan menautkan profil berdasarkan email terverifikasi. Password dan sesi Supabase tidak dipindahkan; pengguna masuk kembali menggunakan Google. Pastikan migrasi selesai dan jumlah dokumen sesuai sebelum menonaktifkan project Supabase lama.
 
-### Development Mode
+## Validasi dan diagnostik
 
-To start both the Vite frontend client and Express backend server in development mode:
+- `npm run lint` memeriksa TypeScript.
+- `npm run build` membuat bundle frontend dan server.
+- `GET /api/config` menunjukkan layanan aktif.
+- `GET /api/db-diagnostics` menampilkan jumlah dokumen per koleksi.
 
-```bash
-npm run dev
-```
+## Environment
 
-The app will be accessible at: `http://localhost:3000` (or the port specified in your `.env`).
-
-### Production Build & Local Preview
-
-To build the project for production and run the bundle:
-
-```bash
-# 1. Build the production assets and server bundle
-npm run build
-
-# 2. Start the production server
-npm start
-```
-
----
-
-## 🧪 Troubleshooting
-
-- **Supabase Connection Issues:** Double-check that `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` are correct and match your dashboard settings.
-- **Port Conflicts:** If port `3000` is already in use, change the `PORT` variable in your `.env` file to an unused port (e.g., `8080`).
-- **Database Trigger Errors:** Ensure you ran the complete `supabase_schema.sql` file in your Supabase SQL Editor to enable all foreign key cascade behaviors and user trigger functions.
+| Variable | Fungsi |
+| --- | --- |
+| `MONGODB_URI` | URI koneksi MongoDB |
+| `MONGODB_DATABASE` | Nama database (default `math_boxing`) |
+| `APP_URL` | Origin aplikasi, harus cocok dengan konfigurasi Google OAuth |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | Kredensial OAuth Google server-side |
+| `GOOGLE_CALLBACK_URL` | Callback OAuth; default `${APP_URL}/auth/google/callback` |
+| `SESSION_SECRET` | Kunci signing cookie sesi, minimal 32 karakter |
+| `SOURCE_SUPABASE_URL` / `SOURCE_SUPABASE_SERVICE_ROLE_KEY` | Khusus skrip pemindahan data sekali jalan |

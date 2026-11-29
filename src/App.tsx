@@ -16,12 +16,11 @@ import { audio } from "./utils/audio";
 import { BOXER_SKINS } from "./utils/skins";
 import { recordMatchToChallenges } from "./utils/dailyChallenges";
 import {
-  supabase,
+  realtime,
   PlayerProfile,
   getCurrentUserProfile,
   saveMatchScoreToLeaderboard,
-} from "./lib/supabase";
-import { RealtimeChannel } from "@supabase/supabase-js";
+} from "./lib/platform";
 
 import { MainMenu } from "./components/MainMenu";
 import { MatchmakingModal } from "./components/MatchmakingModal";
@@ -211,7 +210,7 @@ export default function App() {
   };
 
   // Realtime Channel Ref
-  const gameChannelRef = useRef<RealtimeChannel | null>(null);
+  const gameChannelRef = useRef<any>(null);
   const currentGameRoomIdRef = useRef<string | null>(null);
 
   // Boxer Skins & Lifetime Progression
@@ -237,7 +236,7 @@ export default function App() {
     }));
   };
 
-  // Subscribe to Supabase Auth state & fetch remote profile
+  // Load the Google-authenticated MongoDB profile and respond to local sign-out events
   useEffect(() => {
     getCurrentUserProfile().then((profile) => {
       if (profile) {
@@ -253,7 +252,7 @@ export default function App() {
       }
     });
 
-    const { data: authListener } = supabase.auth.onAuthStateChange(
+    const { data: authListener } = realtime.auth.onAuthStateChange(
       async (_event, session) => {
         if (session?.user) {
           const profile = await getCurrentUserProfile();
@@ -537,11 +536,11 @@ export default function App() {
         let gameChannel = gameChannelRef.current;
         if (!gameChannel || currentGameRoomIdRef.current !== targetRoomId) {
           if (gameChannel) {
-            supabase.removeChannel(gameChannel);
+            realtime.removeChannel(gameChannel);
           }
 
           currentGameRoomIdRef.current = targetRoomId;
-          gameChannel = supabase.channel(`game_${targetRoomId}`, {
+          gameChannel = realtime.channel(`game_${targetRoomId}`, {
             config: {
               broadcast: { self: false },
             },
@@ -550,7 +549,7 @@ export default function App() {
 
           // 1. Dengarkan jika ada lawan bergabung
           gameChannel
-            .on("broadcast", { event: "PLAYER_JOINED" }, ({ payload }) => {
+            .on("broadcast", { event: "PLAYER_JOINED" }, ({ payload }: any) => {
               if (payload?.playerName) {
                 setP2((prev) => ({ ...prev, name: payload.playerName }));
                 if (!payload.isReply && gameChannelRef.current) {
@@ -563,7 +562,7 @@ export default function App() {
               }
             })
             // 2. Dengarkan pukulan lawan
-            .on("broadcast", { event: "PLAYER_ATTACK" }, ({ payload }) => {
+            .on("broadcast", { event: "PLAYER_ATTACK" }, ({ payload }: any) => {
               audio.playPunchHit();
               setLastHitBy("p2");
               triggerScreenShake("light");
@@ -618,7 +617,7 @@ export default function App() {
               }
             })
             // 3. Dengarkan event Knockout instan dari lawan
-            .on("broadcast", { event: "PLAYER_KNOCKOUT" }, ({ payload }) => {
+            .on("broadcast", { event: "PLAYER_KNOCKOUT" }, ({ payload }: any) => {
               audio.playKnockout();
               if (matchTimerRef.current) clearInterval(matchTimerRef.current);
               if (aiIntervalRef.current) clearInterval(aiIntervalRef.current);
@@ -640,7 +639,7 @@ export default function App() {
               }, 600);
             })
             // 4. Dengarkan emote lawan
-            .on("broadcast", { event: "PLAYER_EMOTE" }, ({ payload }) => {
+            .on("broadcast", { event: "PLAYER_EMOTE" }, ({ payload }: any) => {
               audio.playEmoteSound(payload.action);
               setP2((prev) => ({ ...prev, currentAction: payload.action }));
               setTimeout(() => {
@@ -652,7 +651,7 @@ export default function App() {
               }, 2000);
             })
             // 5. Dengarkan permintaan rematch lawan
-            .on("broadcast", { event: "PLAYER_REMATCH_REQUEST" }, ({ payload }) => {
+            .on("broadcast", { event: "PLAYER_REMATCH_REQUEST" }, ({ payload }: any) => {
               audio.playBell();
               setRematchStatus("requested_by_opponent");
               if (payload?.playerName) {
@@ -660,7 +659,7 @@ export default function App() {
               }
             })
             // 6. Dengarkan mulainya pertandingan rematch yang telah disetujui
-            .on("broadcast", { event: "GAME_REMATCH_START" }, ({ payload }) => {
+            .on("broadcast", { event: "GAME_REMATCH_START" }, ({ payload }: any) => {
               console.log("🎮 Rematch disetujui lawan! Memulai game baru:", payload);
               startMatch({
                 roomId: targetRoomId,
@@ -674,7 +673,7 @@ export default function App() {
               setOpponentLeft(true);
             });
 
-          gameChannel.subscribe((status) => {
+          gameChannel.subscribe((status: string) => {
             if (status === "SUBSCRIBED") {
               gameChannel?.send({
                 type: "broadcast",
@@ -829,7 +828,7 @@ export default function App() {
         console.error("Failed to save match history:", e);
       }
 
-      // ✅ Otomatis simpan & akumulasikan skor, match history, leaderboard, dan profile ke Supabase & Backend
+      // Save match results and update MongoDB profile and leaderboard aggregates
       saveMatchScoreToLeaderboard({
         userId: currentUser?.uid || (currentUser as any)?.id,
         playerName: currentUser?.displayName || (currentUser as any)?.name || playerName || "Player 1",
@@ -1208,7 +1207,7 @@ export default function App() {
           setStage("game_over");
         }, 600);
       } else {
-        // ✅ Broadcast Payload Lengkap ke Lawan via Supabase Realtime
+        // Broadcast the next question and attack state to the opponent over Socket.IO
         if (gameChannelRef.current) {
           gameChannelRef.current.send({
             type: "broadcast",
@@ -1399,7 +1398,7 @@ export default function App() {
           payload: { playerName },
         });
       } catch {}
-      supabase.removeChannel(gameChannelRef.current);
+      realtime.removeChannel(gameChannelRef.current);
       gameChannelRef.current = null;
     }
     setRematchStatus("idle");

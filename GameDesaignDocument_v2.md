@@ -1,129 +1,114 @@
-# Game Design Document (GDD): Math Boxing Online (Kids Edition)
+# Game Design Document: Math Boxing WEB
 
-**Project Name:** Math Boxing Online
-**Target Platform:** WebGL (Mobile Browser Optimized - iOS & Android)
-**Development Engine:** Unity 2022.3 LTS (C#)
-**Backend & Database:** Supabase (Auth, Database, & Realtime Websockets)
+> Dokumen ini menjelaskan perilaku project pada kode saat ini. Bagian “Batasan dan pengembangan” mencatat hal yang belum dijamin oleh implementasi, agar spesifikasi tidak terbaca sebagai fitur yang sudah selesai.
 
----
+## 1. Ringkasan
 
-## 1. High Concept & Target Market
+- **Nama:** Math Boxing WEB
+- **Genre:** Game edukasi matematika arcade dengan duel real-time
+- **Platform:** Aplikasi web React/Vite; UI mendukung browser desktop dan mobile.
+- **Klien:** React 18, TypeScript, HTML/CSS, Canvas untuk visual petinju.
+- **Server aplikasi:** Express + Vite (`server.ts`); REST API untuk data profil, skor, riwayat, dan room.
+- **Backend:** MongoDB, Google OAuth, dan Socket.IO.
+- **Audiens:** Pemain dari PAUD sampai tingkat kuliah; tingkat pendidikan dipilih pada menu.
+- **Tujuan:** Melatih hitung dan logika dengan soal berjenjang dalam pertandingan tinju berdurasi terbatas.
 
-- **Konsep Utama:** Game edukasi matematika kasual multiplayer _real-time_ bertema tinju. Dua pemain menggunakan HP masing-masing untuk adu cepat menyelesaikan soal matematika dasar yang sama.
-- **Target Audiens:** Anak-anak usia Sekolah Dasar (SD).
-- **Tujuan Edukasi:** Melatih refleks hitung cepat untuk Penjumlahan (+), Pengurangan (-), perkalian (\*), pembagian (/), akar pangkat 2, akar pangkat 3, kecepatan, jarak, waktu, panjang, luas permukaan benda, volume, menghitung jumlah buah, aljabar.
+## 2. Pilar permainan
 
----
+1. **Belajar sambil bertanding.** Pemain menjawab soal dengan numpad. Jawaban benar menghasilkan poin, combo, dan serangan; jawaban salah memutus combo dan mengunci input sebentar.
+2. **Materi menyesuaikan tingkat belajar.** Generator menyediakan PAUD, TK, SD, SMP, SMA, dan kuliah, beberapa kategori, serta kesulitan yang berkembang selama pertandingan.
+3. **Pilihan cara bermain.** Pemain dapat berlatih melawan AI atau bertanding online melalui quick match dan private room.
+4. **Kemajuan pemain.** Hasil pertandingan, tantangan harian, leaderboard, dan skin memberi sasaran di luar satu pertandingan.
 
-## 2. Core Gameplay & Spesifikasi Klien (4 Poin Utama)
+## 3. Mode dan alur permainan
 
-### Poin 1: Animasi & Visual Utama (Tinju)
+### Mode
 
-- Karakter utama di layar adalah dua petinju 2D (Player 1 di kiri, Player 2 di kanan).
-- Visualisasi aksi berbasis respons instan: Ketika seorang pemain menjawab benar, petinjunya akan melakukan gerakan memukul (_Punch_) secara _real-time_ di kedua layar HP.
+- **Practice (`practice`):** Pertandingan melawan AI. Tingkat AI dapat dipilih: easy, normal, atau hard.
+- **Quick match (`quick_match`):** Mencari lawan online melalui Socket.IO Presence. Pemain dicocokkan dalam kanal antrean berdasarkan durasi.
+- **Private room (`private_room`):** Membuat atau bergabung menggunakan kode room. Status room juga dapat disinkronkan melalui API Express ke tabel `rooms`.
 
-### Poin 2: Mode Bermain (Multiplayer 2 HP)
+### Alur utama
 
-- Game dimainkan secara _online_ menggunakan dua perangkat HP terpisah via browser (WebGL).
-- Kedua HP terhubung ke _Room ID_ yang sama di server dan menerima soal matematika yang sama secara serentak (_Shared Question Pool_).
+1. Di menu, pemain memilih mode, kategori, tingkat pendidikan, durasi, kesulitan AI bila bermain melawan bot, serta skin.
+2. Untuk pertandingan online, aplikasi mencari lawan atau mengoordinasikan room privat. Jika matchmaking gagal, UI menyediakan jalur bermain melawan bot.
+3. Pertandingan dimulai dengan petinju, bar kesehatan, skor, timer, soal, dan numpad.
+4. Jawaban benar memberi poin sesuai nilai soal dan pengali combo. Petinju menyerang, kesehatan lawan berkurang, dan soal berikutnya ditampilkan.
+5. Setiap dua jawaban benar berturut-turut memicu satu soal sulit bonus; menyelesaikan soal sulit mengulang siklus. Jawaban salah mengatur combo dan progres siklus ke nol serta mengunci numpad sekitar satu detik.
+6. Pertandingan berakhir saat waktu habis atau kesehatan salah satu petinju mencapai nol (K.O.). Layar hasil menampilkan hasil dan statistik, menyimpan riwayat, memperbarui kemajuan, dan menawarkan rematch pada duel online.
 
-### Poin 3: Sistem Identifikasi (Google Login)
+## 4. Aturan pertandingan
 
-- Autentifikasi pemain wajib menggunakan **Akun Google**.
-- Proses login ditangani oleh _Supabase Auth (Google Provider)_ pada halaman web pembungkus sebelum game Unity WebGL dimuat untuk menjamin keamanan token.
+- **Durasi yang tersedia:** 60 detik, 300 detik (5 menit), dan 600 detik (10 menit). Pilihan pemain disimpan di `localStorage`; default 300 detik.
+- **Akhir pertandingan:** Timer habis atau K.O. K.O. dipengaruhi kerusakan serangan; kerusakan dasar bergantung pada durasi dan combo memberi bonus kerusakan.
+- **Kesehatan:** Ditampilkan sebagai bar visual 0–100. Setiap tiga jawaban benar beruntun, pemain memulihkan 15 kesehatan, maksimal 100.
+- **Jawaban benar:** Menambah skor berdasarkan nilai dasar soal dikalikan multiplier combo; memicu animasi pukulan dan soal baru.
+- **Jawaban salah:** Tidak memberi poin, memutus combo dan urutan soal sulit, serta mengunci input sementara.
+- **Skor pertandingan dan skor progres:** Skor selama duel dipisahkan dari total poin progres pemain. `scoreCalculator.ts` menentukan hasil, akurasi, bonus, dan total poin progres.
+- **Numpad:** Tombol 0–9, minus, CLR, dan ENTER. Keyboard desktop mendukung angka, minus, Backspace/Delete, dan Enter. Input menampung hingga enam karakter.
+- **Statistik:** Jumlah jawaban, benar/salah, akurasi, combo tertinggi, dan catatan progres jawaban selama duel.
 
-### Poin 4: Penentu Akhir Game (Durasi 60 Detik)
+## 5. Konten soal
 
-- Pertarungan berjalan dalam mode _Sudden Death_ selama **60 detik (1 menit)**.
-- Tujuan permainan adalah mengumpulkan skor sebanyak-banyaknya dalam batas waktu tersebut. Pemain dengan skor tertinggi saat waktu habis dinyatakan sebagai pemenang.
+Kategori yang tersedia pada tipe data: **aritmatika, menghitung objek, aljabar, akar, fisika, geometri**, serta pilihan **semua**. Soal hitung objek menampilkan emoji sebagai visual. Generator memberi nilai jawaban numerik bulat yang bisa dimasukkan lewat numpad.
 
----
+Tingkat pendidikan: **PAUD, TK, SD, SMP, SMA, kuliah**. Materi disesuaikan dengan tingkat yang dipilih. Contoh cakupan generator mencakup pengenalan angka, urutan dan operasi dasar, operasi aritmatika, aljabar, akar, fisika, geometri, serta materi tingkat lanjut. Kategori dan cakupan yang benar-benar muncul bergantung pada cabang generator per tingkat; daftar ini bukan jaminan bahwa setiap subtopik muncul pada setiap tingkat.
 
-### Poin 5: Ruang Lingkup Materi & Generator Soal (Variasi Maksimal)
+Kesulitan soal dasar berkembang mengikuti progres pertandingan. Setelah dua jawaban benar beruntun muncul soal sulit bonus bernilai poin lebih tinggi. Implementasi dapat membatasi kategori tertentu di tingkat tertentu; generator memilih kategori yang didukung untuk tingkat tersebut.
 
-Sistem `MathGenerator.cs` akan menghasilkan soal secara dinamis dengan aturan hasil akhir **wajib bilangan bulat (Integer)**. Materi meliputi:
+## 6. Visual dan interaksi
 
-1.  **Counting:** Menghitung jumlah buah/objek yang muncul di layar (Visual-based).
-2.  **Arithmetics:** $+$, $-$, $*$, $/$ dengan rentang angka dinamis (bisa ratusan).
-3.  **Algebra:** Mencari nilai $x$ (Contoh: `2x - 4 = 10`).
-4.  **Roots:** Akar Pangkat 2 ($\sqrt{64}$) dan Akar Pangkat 3 ($\sqrt[3]{27}$).
-5.  **Physics Dasar:** Menghitung Jarak ($s$), Kecepatan ($v$), atau Waktu ($t$).
-6.  **Geometry:** Menghitung Luas Permukaan & Volume Kubus/Balok/Tabung dengan angka yang sudah disederhanakan.
+- Dua petinju divisualisasikan pada arena menggunakan komponen `BoxerCanvas`; aksi meliputi pukulan, terkena serangan, jatuh/K.O., dan emote.
+- Numpad, kartu soal, indikator combo/bonus, timer, kesehatan, dan skor merupakan antarmuka inti pertandingan.
+- Audio menyediakan umpan balik klik, bel, pukulan, combo, jawaban salah, pemulihan, K.O., dan emote.
+- UI menyediakan fullscreen native bila didukung browser dan fallback fullscreen simulasi, termasuk penanganan khusus Safari iOS.
+- Petinju memiliki pilihan warna/skin. Skin dibuka berdasarkan total poin seumur hidup yang tersimpan lokal.
 
----
+## 7. Meta-game dan progres
 
-## 3. Game Loop & Sistem Penalti Anak-Anak Input Kalkulator (Numpad)
+- **Menu pemain:** Arena, statistik/riwayat, leaderboard, serta koleksi skin.
+- **Riwayat:** Menyimpan hingga 30 pertandingan terakhir di perangkat dan mengirim ringkasan pertandingan ke backend MongoDB.
+- **Leaderboard/profil:** Menampilkan skor total, kemenangan, pertandingan, combo tertinggi, dan data profil. Backend menggabungkan data leaderboard dan profil untuk endpoint leaderboard.
+- **Tantangan harian:** Tiga tantangan dipilih bergilir berdasarkan tanggal. Progress dan klaim hadiah disimpan di `localStorage`; tantangan mencakup menang, jawaban benar, combo, atau bermain melawan AI hard. Bonus tersedia setelah semua tantangan hari itu diklaim.
+- **Skin:** Skin starter serta skin yang dibuka pada ambang total poin tertentu; pilihan skin disimpan lokal.
+- **Emote/rematch:** Emote dan permintaan rematch disiarkan ke lawan melalui kanal pertandingan.
 
-Karena materi sangat bervariasi dan tidak terbatas pada angka 1-20, sistem Pilihan Ganda dihapus secara mutlak dan digantikan dengan **Numpad Statis (0-9, -, CLR, ENTER)**.
+## 8. Login dan penyimpanan data
 
-[Kedua HP Sync di Room] -> Soal Muncul di Layar Atas: "Cari nilai x: 3x = 15"
-|
-v
-[Tampilan Layar Bawah]: Numpad Statis [0-9], Tombol [-], [CLR], dan [ENTER]
-|
-+--------------------+--------------------+
-| |
-v v
-[Player 1 Ketik Jawaban] [Player 2 Ketik Jawaban]
-(Tekan: [5] -> [ENTER]) (Tekan: [3] -> [ENTER])
-| |
-+----+----+ +----+----+
-| | | |
-v v v v
-[BENAR] [SALAH] [BENAR] [SALAH]
+- Login menggunakan Google OAuth melalui endpoint server Express. Server memverifikasi profil Google, membuat sesi pada cookie HTTP-only, dan menggunakan email terverifikasi untuk menautkan profil lama hasil migrasi.
+- MongoDB menyimpan empat koleksi: `profiles`, `leaderboard`, `match_history`, dan `rooms`. Index dibuat otomatis saat server dimulai.
+- API Express menangani profil, rekor pertandingan, leaderboard, riwayat, room, autentikasi, dan diagnostik database.
+- Migrasi satu kali dari Supabase tersedia melalui `scripts/migrateSupabaseToMongo.ts`; kredensial sumber hanya diperlukan oleh skrip tersebut.
+- Preferensi durasi, skin yang dipilih, tantangan harian, dan beberapa data UI tetap disimpan di `localStorage`.
 
-    Skor +10 - Input Reset                   - Skor +10 - Input Reset
+## 9. Multiplayer dan sinkronisasi saat ini
 
-    Pukul    - Numpad Lock 1s                - Pukul    - Numpad Lock 1s
+- Matchmaking memakai Presence yang dikelola server Socket.IO di memori proses. Quick match memakai kanal antrean berdasarkan durasi; private room memakai kanal dengan kode room.
+- Saat duel berlangsung, kanal `game_<roomId>` mengirim event `PLAYER_JOINED`, `PLAYER_ATTACK`, `PLAYER_KNOCKOUT`, `PLAYER_EMOTE`, permintaan/rematch, dan `PLAYER_LEFT_MATCH` melalui Socket.IO.
+- MongoDB menyimpan metadata room dan hasil pertandingan, bukan state aktif lengkap. Presence akan hilang saat proses server dimulai ulang.
+- Jawaban, skor per giliran, damage, dan timer tetap dihitung di klien. Server belum menjadi otoritas untuk memvalidasi gameplay.
 
-    Soal Baru di-Sync                        - Soal Baru di-Sync
+## 10. Batasan dan pengembangan
 
----
+Bagian ini membedakan perilaku sekarang dari jaminan produk:
 
-## 4. Spesifikasi Arsitektur Database & Realtime
+- Sinkronisasi permainan bergantung pada koneksi Socket.IO ke satu proses server. Tidak ada server otoritatif yang mengelola timer, memverifikasi jawaban, atau memutuskan skor selama duel.
+- Timer berjalan pada klien masing-masing. Walau soal baru dan serangan disebarkan, tidak ada state machine pertandingan server-side yang menjamin semua state selalu konsisten.
+- Batasan room dan matchmaking ditangani melalui Presence Socket.IO dan metadata room; MongoDB tidak memiliki dokumen state pertandingan aktif.
+- Durasi yang dipilih tersimpan lokal dan payload matchmaking membawa konfigurasi; project belum menyediakan kebijakan server untuk menyelesaikan konflik pilihan durasi/kategori antar pemain.
+- Kemajuan tantangan dan unlock skin berbasis `localStorage`; sinkronisasi lintas perangkat tidak dijamin.
+- Server memerlukan MongoDB, kredensial Google OAuth, dan `SESSION_SECRET` agar layanan cloud dapat digunakan.
 
-### Kebijakan Replikasi Realtime (Websockets)
+## 11. Rujukan implementasi
 
-- Tabel yang direplikasi secara _realtime_ hanya `live_matches`.
-- Klien Unity hanya mendengarkan (_listen_) perubahan pada baris (`row`) dengan `match_id` yang sesuai dengan kamar mereka untuk meminimalkan latensi jaringan.
-
-### Aturan Validasi Input (Anti-Latency Rule)
-
-1. Komparasi jawaban dilakukan di sisi klien murni (Local Verification) demi kecepatan respons animasi tinju.
-2. Server Supabase bertindak sebagai pencatat skor resmi, penyedia token Google Auth, dan penyiar status `question_version` untuk pergantian soal secara serentak di kedua HP.
-
-### Tabel `live_matches` (Sinkronisasi Realtime)
-
----
-
-| Nama Kolom         | Tipe Data   | Deskripsi                                                                                                                                                                                |
-| :----------------- | :---------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `match_id`         | `uuid` (PK) | ID unik untuk sesi pertandingan 2 HP                                                                                                                                                     |
-| `p1_id`            | `uuid` (FK) | ID Player 1 (dari Supabase Auth)                                                                                                                                                         |
-| `p2_id`            | `uuid` (FK) | ID Player 2 (dari Supabase Auth)                                                                                                                                                         |
-| `current_question` | `varchar`   | Soal aktif saat ini, cth: "7 + 5"                                                                                                                                                        |
-| `current_answer`   | `int4`      | Jawaban benar dari soal aktif. Digunakan oleh C# Unity untuk validasi lokal tombol `ENTER` kalkulator pemain.                                                                            |
-| `question_version` | `int4`      | _Flag Trigger Animasi_. Angka ini naik `+1` setiap kali ada pemain yang menjawab benar agar HP lawan tahu kapan harus memicu animasi petinju dipukul dan mengganti soal secara serentak. |
-| `p1_score`         | `int4`      | Skor akumulasi Player 1                                                                                                                                                                  |
-| `p2_score`         | `int4`      | Skor akumulasi Player 2                                                                                                                                                                  |
-| `time_remaining`   | `int4`      | Hitung mundur waktu pertandingan (Default: 60)                                                                                                                                           |
-| `status`           | `varchar`   | Status game: `waiting`, `playing`, `finished`                                                                                                                                            |
-
----
-
----
-
-## 5. Cetak Biru Kode C# Unity (Scripts)
-
-1.  **`SupabaseAuthController.cs`**
-    - Mengambil data profil (`display_name`, `avatar_url`) dari token Supabase Auth setelah user sukses login via Google.
-2.  **`MatchmakingManager.cs`**
-    - Mencari ketersediaan kamar di tabel `live_matches` dengan status `waiting` atau membuat kamar baru.
-3.  **`MathGameManager.cs`**
-    - Berjalan di sisi klien untuk memvalidasi input jawaban anak.
-    - Mengirim perubahan skor ke Supabase jika jawaban benar.
-4.  **`SupabaseRealtimeListener.cs`**
-    - Menggunakan _Websockets_ bawaan Supabase untuk mendengarkan perubahan data skor dan soal pada tabel `live_matches`.
-    - Memicu fungsi `Punch()` pada komponen petinju yang skornya bertambah.
-5.  **`GameTimer.cs`**
-    - Menjalankan hitung mundur 60 detik lokal yang secara periodik divalidasi oleh server waktu pertandingan.
+- Alur game dan state pertandingan: `src/App.tsx`
+- Tipe mode, soal, dan catatan pertandingan: `src/types.ts`
+- Generator materi: `src/utils/mathGenerator.ts`
+- Skor hasil pertandingan: `src/utils/scoreCalculator.ts`
+- Klien API, auth, dan Socket.IO: `src/lib/platform.ts`
+- Tingkat pendidikan dan skin: `src/utils/educationLevels.ts`, `src/utils/skins.ts`
+- Tantangan harian: `src/utils/dailyChallenges.ts`
+- Matchmaking: `src/components/MatchmakingModal.tsx`
+- Model koleksi, API, auth, dan Socket.IO: `server.ts`
+- Skrip migrasi data lama: `scripts/migrateSupabaseToMongo.ts`
+- Endpoint server: `server.ts`

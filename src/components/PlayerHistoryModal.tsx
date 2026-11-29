@@ -13,7 +13,7 @@ import {
   Award,
   TrendingUp,
 } from "lucide-react";
-import { LeaderboardEntry, fetchPlayerMatchHistory } from "../lib/supabase";
+import { LeaderboardEntry, fetchPlayerMatchHistory } from "../lib/platform";
 import { getRankTierByScore, getRankProgress } from "../utils/ranks";
 import { MatchRecord } from "../types";
 import { audio } from "../utils/audio";

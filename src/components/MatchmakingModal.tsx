@@ -14,8 +14,7 @@ import {
   GraduationCap,
 } from "lucide-react";
 import { GameMode, GameDuration, QuestionCategory, MathQuestion, EducationLevel } from "../types";
-import { supabase, syncRoomState } from "../lib/supabase";
-import { RealtimeChannel } from "@supabase/supabase-js";
+import { realtime, syncRoomState } from "../lib/platform";
 import { audio } from "../utils/audio";
 import { MathGenerator } from "../utils/mathGenerator";
 import { getEducationLevelConfig } from "../utils/educationLevels";
@@ -66,7 +65,7 @@ export const MatchmakingModal: React.FC<MatchmakingModalProps> = ({
   const [copiedCode, setCopiedCode] = useState(false);
   const [searchStepText, setSearchStepText] = useState("Menghubungkan ke server ring tinju...");
 
-  const channelRef = useRef<RealtimeChannel | null>(null);
+  const channelRef = useRef<any>(null);
   const hasMatchedRef = useRef<boolean>(false);
   const myPlayerIdRef = useRef<string>(
     `p_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`
@@ -106,7 +105,7 @@ export const MatchmakingModal: React.FC<MatchmakingModalProps> = ({
         ? `room_${normalizedRoomCode}`
         : `quick_match_queue_${duration}`;
 
-    const channel = supabase.channel(channelName, {
+    const channel = realtime.channel(channelName, {
       config: {
         presence: {
           key: myId,
@@ -119,7 +118,7 @@ export const MatchmakingModal: React.FC<MatchmakingModalProps> = ({
 
     channelRef.current = channel;
 
-    // Sync private room creation to backend API & Supabase
+    // Sync private room metadata to the application API and MongoDB
     if (mode === "private_room" && normalizedRoomCode) {
       syncRoomState({
         roomCode: normalizedRoomCode,
@@ -263,7 +262,7 @@ export const MatchmakingModal: React.FC<MatchmakingModalProps> = ({
       clearInterval(stepInterval);
       clearInterval(timerInterval);
       if (channelRef.current) {
-        supabase.removeChannel(channelRef.current);
+        realtime.removeChannel(channelRef.current);
       }
     };
   }, [mode, roomCode, duration, category, educationLevel, playerName, selectedSkinId, onMatchFound]);
@@ -271,7 +270,7 @@ export const MatchmakingModal: React.FC<MatchmakingModalProps> = ({
   const handleCancel = () => {
     audio.playClick();
     if (channelRef.current) {
-      supabase.removeChannel(channelRef.current);
+      realtime.removeChannel(channelRef.current);
     }
     onCancel();
   };
@@ -279,7 +278,7 @@ export const MatchmakingModal: React.FC<MatchmakingModalProps> = ({
   const handleSwitchToBot = () => {
     audio.playClick();
     if (channelRef.current) {
-      supabase.removeChannel(channelRef.current);
+      realtime.removeChannel(channelRef.current);
     }
     if (onSwitchToBot) {
       onSwitchToBot();

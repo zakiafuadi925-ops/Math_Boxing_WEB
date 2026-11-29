@@ -1,6 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { supabase } from "../lib/supabase";
-import { User } from "@supabase/supabase-js";
+import { getCurrentUserProfile, PlayerProfile, signOutPlayer } from "../lib/platform";
 
 export interface UserProfile {
   id: string;
@@ -12,40 +11,24 @@ export interface UserProfile {
 }
 
 export const useAuth = () => {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<PlayerProfile | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
 
-  const fetchProfile = useCallback(async (userId: string) => {
-    try {
-      const { data, error } = await supabase
-        .from("profiles")
-        .select("id, username, avatar_url, total_score, wins, matches_played")
-        .eq("id", userId)
-        .single();
-
-      if (error) {
-        console.error("Gagal mengambil profil user:", error.message);
-      } else {
-        setProfile(data);
-      }
-    } catch (error) {
-      console.error("Error fetching profile:", error);
-    }
+  const fetchProfile = useCallback(async () => {
+    const current = await getCurrentUserProfile();
+    setProfile(current ? {
+      id: current.id, username: current.name || "Petinju", avatar_url: current.avatar_url || "",
+      total_score: current.total_score || 0, wins: current.wins || 0, matches_played: current.matches_played || 0,
+    } : null);
+    return current;
   }, []);
 
   useEffect(() => {
     // 1. Ambil session awal secara eksplisit
     const getInitialSession = async () => {
       try {
-        const {
-          data: { session },
-        } = await supabase.auth.getSession();
-        setUser(session?.user ?? null);
-
-        if (session?.user) {
-          await fetchProfile(session.user.id);
-        }
+        setUser(await fetchProfile());
       } catch (error) {
         console.error("Auth initialization error:", error);
       } finally {
@@ -55,36 +38,17 @@ export const useAuth = () => {
 
     getInitialSession();
 
-    // 2. Listener perubahan Auth
-    const { data: authListener } = supabase.auth.onAuthStateChange(
-      async (_event, session) => {
-        const currentUser = session?.user ?? null;
-        setUser(currentUser);
-
-        if (currentUser) {
-          await fetchProfile(currentUser.id);
-        } else {
-          setProfile(null);
-        }
-
-        setLoading(false);
-      },
-    );
-
-    return () => {
-      authListener.subscription.unsubscribe();
-    };
   }, [fetchProfile]);
 
   const signOut = useCallback(async () => {
-    await supabase.auth.signOut();
+    await signOutPlayer();
     setUser(null);
     setProfile(null);
   }, []);
 
   const refreshProfile = useCallback(async () => {
     if (user) {
-      await fetchProfile(user.id);
+      await fetchProfile();
     }
   }, [user, fetchProfile]);
 
