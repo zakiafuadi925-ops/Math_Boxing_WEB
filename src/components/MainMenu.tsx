@@ -426,14 +426,14 @@ export const MainMenu: React.FC<MainMenuProps> = ({
   return (
     <div className="w-full max-w-xl mx-auto flex flex-col items-center justify-center p-4">
       {/* Top Header Bar */}
-      <div className="w-full flex items-center justify-between mb-3 bg-slate-900/80 border border-slate-800 rounded-2xl px-4 py-2.5 backdrop-blur">
+      <div className="w-full flex flex-wrap items-center justify-between gap-2 mb-3 bg-slate-900/80 border border-slate-800 rounded-2xl px-3 sm:px-4 py-2.5 backdrop-blur">
         <button
           type="button"
           onClick={() => {
             audio.playClick();
             setShowLoginModal(true);
           }}
-          className="flex items-center gap-2.5 p-1 px-2.5 bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/80 hover:border-blue-500/50 rounded-2xl transition text-left active:scale-95 group"
+          className="min-w-0 max-w-full flex items-center gap-2.5 p-1 px-2.5 bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700/80 hover:border-blue-500/50 rounded-2xl transition text-left active:scale-95 group"
           title="Klik untuk Pengaturan Akun & Login Google"
         >
           {currentUser?.photoURL ? (
@@ -454,7 +454,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
                 .toUpperCase()}
             </div>
           )}
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-1">
               <span className="font-bold text-xs text-slate-100 truncate max-w-[110px]">
                 {currentUser
@@ -477,7 +477,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
           </div>
         </button>
 
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="w-full flex items-center justify-between gap-1.5 sm:w-auto sm:justify-end sm:gap-2">
           {/* Rank Badge Button */}
           <button
             onClick={() => {
@@ -568,59 +568,64 @@ export const MainMenu: React.FC<MainMenuProps> = ({
       </div>
 
       {/* Main Navigation Tab Switcher */}
-      <div className="flex items-center justify-center gap-1.5 my-3 p-1 bg-slate-900 border border-slate-800 rounded-xl w-full">
+      <div className="grid grid-cols-4 items-center justify-center gap-1 sm:flex sm:gap-1.5 my-3 p-1 bg-slate-900 border border-slate-800 rounded-xl w-full">
         <button
           onClick={() => {
             audio.playClick();
             setActiveTab("arena");
           }}
-          className={`flex-1 py-2 px-2.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 ${
+          aria-label="Arena"
+          className={`min-w-0 py-2 px-1 sm:flex-1 sm:px-2.5 rounded-lg text-[10px] sm:text-xs font-bold transition flex items-center justify-center gap-1 sm:gap-1.5 ${
             activeTab === "arena"
               ? "bg-amber-500 text-slate-950 font-black shadow-md"
               : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/50"
           }`}
         >
-          <Swords className="w-4 h-4" /> ARENA
+          <Swords className="hidden w-4 h-4 sm:block" /> ARENA
         </button>
         <button
           onClick={() => {
             audio.playClick();
             setActiveTab("stats");
           }}
-          className={`flex-1 py-2 px-2.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 ${
+          aria-label="Statistik"
+          className={`min-w-0 py-2 px-1 sm:flex-1 sm:px-2.5 rounded-lg text-[10px] sm:text-xs font-bold transition flex items-center justify-center gap-1 sm:gap-1.5 ${
             activeTab === "stats"
               ? "bg-amber-500 text-slate-950 font-black shadow-md"
               : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/50"
           }`}
         >
-          <BarChart3 className="w-4 h-4" /> STATISTIK
+          <BarChart3 className="hidden w-4 h-4 sm:block" /> STATISTIK
         </button>
         <button
           onClick={() => {
             audio.playClick();
             setActiveTab("leaderboard");
           }}
-          className={`flex-1 py-2 px-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 ${
+          aria-label="Leaderboard"
+          className={`min-w-0 py-2 px-1 sm:flex-1 sm:px-2 rounded-lg text-[10px] sm:text-xs font-bold transition flex items-center justify-center gap-1 sm:gap-1.5 ${
             activeTab === "leaderboard"
               ? "bg-amber-500 text-slate-950 font-black shadow-md"
               : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/50"
           }`}
         >
-          <Trophy className="w-4 h-4 text-amber-950 fill-amber-950/20" />{" "}
-          LEADERBOARD
+          <Trophy className="hidden w-4 h-4 text-amber-950 fill-amber-950/20 sm:block" />{" "}
+          <span className="sm:hidden">RANK</span>
+          <span className="hidden sm:inline">LEADERBOARD</span>
         </button>
         <button
           onClick={() => {
             audio.playClick();
             setActiveTab("skins");
           }}
-          className={`flex-1 py-2 px-2.5 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1.5 ${
+          aria-label="Kostum"
+          className={`min-w-0 py-2 px-1 sm:flex-1 sm:px-2.5 rounded-lg text-[10px] sm:text-xs font-bold transition flex items-center justify-center gap-1 sm:gap-1.5 ${
             activeTab === "skins"
               ? "bg-amber-500 text-slate-950 font-black shadow-md"
               : "text-slate-400 hover:text-slate-200 hover:bg-slate-800/50"
           }`}
         >
-          <Shirt className="w-4 h-4" /> KOSTUM
+          <Shirt className="hidden w-4 h-4 sm:block" /> KOSTUM
         </button>
       </div>
 
@@ -629,16 +634,16 @@ export const MainMenu: React.FC<MainMenuProps> = ({
         <div className="w-full space-y-3">
           {/* Rank Progression Banner (Road to Professor) */}
           <div className="w-full p-3.5 bg-gradient-to-r from-slate-900 via-amber-950/30 to-slate-900 border-2 border-amber-500/40 rounded-2xl shadow-lg relative overflow-hidden">
-            <div className="flex items-center justify-between gap-3 mb-2.5">
-              <div className="flex items-center gap-3">
+            <div className="flex flex-col items-stretch gap-2 mb-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+              <div className="flex min-w-0 items-center gap-3">
                 <div
                   className={`w-12 h-12 rounded-xl flex items-center justify-center text-2xl border-2 ${currentTier.badgeBorder} ${currentTier.badgeBg} shadow-md shrink-0`}
                 >
                   {currentTier.icon}
                 </div>
-                <div className="text-left">
-                  <div className="flex items-center gap-1.5">
-                    <span className="font-arcade text-xs font-bold text-amber-400 uppercase tracking-wide">
+                <div className="min-w-0 text-left">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="font-arcade text-xs font-bold text-amber-400 uppercase tracking-wide break-words">
                       {currentTier.name}
                     </span>
                     <span className="text-[9px] bg-amber-950 text-amber-300 font-bold px-1.5 py-0.2 rounded border border-amber-600">
@@ -659,7 +664,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
                   audio.playClick();
                   setShowRankRoadmap(true);
                 }}
-                className="py-1.5 px-2.5 bg-slate-800 hover:bg-slate-700 border border-amber-500/40 text-amber-400 hover:text-amber-300 font-arcade font-bold text-[11px] rounded-xl shadow transition active:scale-95 shrink-0 flex items-center gap-1"
+                className="self-start py-1.5 px-2.5 bg-slate-800 hover:bg-slate-700 border border-amber-500/40 text-amber-400 hover:text-amber-300 font-arcade font-bold text-[11px] rounded-xl shadow transition active:scale-95 shrink-0 flex items-center gap-1 sm:self-auto"
                 title="Buka Daftar 9 Pangkat & Bonus"
               >
                 <Trophy className="w-3.5 h-3.5" />
@@ -705,13 +710,13 @@ export const MainMenu: React.FC<MainMenuProps> = ({
           </div>
 
           {/* Daily Challenge Card Banner */}
-          <div className="w-full p-3.5 bg-gradient-to-r from-slate-900 via-amber-950/40 to-slate-900 border-2 border-amber-500/40 rounded-2xl shadow-lg flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
+          <div className="w-full p-3.5 bg-gradient-to-r from-slate-900 via-amber-950/40 to-slate-900 border-2 border-amber-500/40 rounded-2xl shadow-lg flex flex-col items-stretch gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+            <div className="flex min-w-0 items-center gap-3">
               <div className="p-2.5 bg-amber-500/20 border border-amber-500/40 rounded-xl text-amber-400">
                 <Trophy className="w-6 h-6 animate-bounce" />
               </div>
-              <div className="text-left">
-                <div className="flex items-center gap-1.5">
+              <div className="min-w-0 text-left">
+                <div className="flex flex-wrap items-center gap-1.5">
                   <span className="font-arcade text-sm font-bold text-amber-400 uppercase tracking-wide">
                     TANTANGAN HARIAN
                   </span>
@@ -731,7 +736,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
                 audio.playClick();
                 setShowDailyModal(true);
               }}
-              className="py-1.5 px-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-arcade font-black text-xs rounded-xl shadow-md transition active:scale-95 shrink-0 flex items-center gap-1"
+              className="self-end py-1.5 px-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-arcade font-black text-xs rounded-xl shadow-md transition active:scale-95 shrink-0 flex items-center gap-1 sm:self-auto"
             >
               LIHAT
             </button>
@@ -744,14 +749,14 @@ export const MainMenu: React.FC<MainMenuProps> = ({
             <div className="absolute -bottom-12 -left-12 w-44 h-44 bg-yellow-500/10 rounded-full blur-3xl pointer-events-none" />
 
             {/* Header */}
-            <div className="flex items-center justify-between gap-2 mb-3 pb-2.5 border-b border-slate-800/80">
-              <div className="flex items-center gap-2.5">
+            <div className="flex flex-col items-stretch gap-2 mb-3 pb-2.5 border-b border-slate-800/80 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex min-w-0 items-start gap-2.5">
                 <div className="p-2 bg-gradient-to-br from-amber-500 to-yellow-600 rounded-xl text-slate-950 shadow-md">
                   <Globe className="w-5 h-5" />
                 </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h3 className="font-arcade text-base font-black text-amber-400 uppercase tracking-wide">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="font-arcade text-xs sm:text-base font-black text-amber-400 uppercase tracking-wide break-words">
                       GLOBAL RANKINGS
                     </h3>
                     <span className="text-[10px] bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-black px-2 py-0.5 rounded-full shadow-sm">
@@ -773,7 +778,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
                   audio.playClick();
                   setActiveTab("leaderboard");
                 }}
-                className="py-1.5 px-3 bg-slate-800 hover:bg-slate-700 border border-amber-500/40 hover:border-amber-400 text-amber-300 font-arcade text-xs font-bold rounded-xl transition flex items-center gap-1 shadow group shrink-0"
+                className="self-end py-1.5 px-3 bg-slate-800 hover:bg-slate-700 border border-amber-500/40 hover:border-amber-400 text-amber-300 font-arcade text-xs font-bold rounded-xl transition flex items-center gap-1 shadow group shrink-0 sm:self-auto"
                 title="Buka Papan Peringkat Lengkap"
               >
                 <span>LIHAT SEMUA</span>

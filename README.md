@@ -13,7 +13,7 @@ Game edukasi matematika berbasis web dengan mode latihan melawan AI, quick match
 
 1. Gunakan Node.js 18 atau lebih baru dan siapkan database MongoDB (misalnya MongoDB Atlas).
 2. Salin `.env.example` menjadi `.env` dan isi `MONGODB_URI`, `MONGODB_DATABASE`, serta `SESSION_SECRET`.
-3. Buat OAuth Client ID bertipe **Web application** di Google Cloud Console. Tambahkan `http://localhost:3000/auth/google/callback` sebagai Authorized redirect URI, lalu isi `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET`.
+3. Buat OAuth Client ID bertipe **Web application** di Google Cloud Console. Tambahkan `http://localhost:3002/auth/google/callback` sebagai Authorized redirect URI, lalu isi `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET`.
 4. Jalankan:
 
    ```bash
@@ -21,7 +21,7 @@ Game edukasi matematika berbasis web dengan mode latihan melawan AI, quick match
    npm run dev
    ```
 
-   Buka `http://localhost:3000`.
+   Buka `http://localhost:3002`.
 
 Untuk production, set `APP_URL` ke origin HTTPS publik, atur Authorized JavaScript origin dan redirect URI Google, serta gunakan MongoDB yang dapat diakses dari host aplikasi. Jalankan satu server Node yang persisten karena matchmaking dan game realtime menggunakan koneksi WebSocket.
 
@@ -46,6 +46,17 @@ Jalankan skrip dengan `npm run migrate:supabase`. Skrip menyalin `profiles`, `le
 - `npm run build` membuat bundle frontend dan server.
 - `GET /api/config` menunjukkan layanan aktif.
 - `GET /api/db-diagnostics` menampilkan jumlah dokumen per koleksi.
+
+## Dokumentasi project
+
+- [Architecture](./ARCHITECTURE.md): komponen, API, data, autentikasi, dan realtime.
+- [Deployment](./DEPLOYMENT.md): setup MongoDB, Google OAuth, dan hosting Node.
+- [Migration runbook](./MIGRATION_RUNBOOK.md): pemindahan data dan cutover dari Supabase.
+- [Contributing](./CONTRIBUTING.md): alur perubahan dan validasi.
+- [Changelog](./CHANGELOG.md): rangkuman perubahan project.
+- [Game Design Document](./GameDesaignDocument_v2.md): aturan dan fitur game.
+- [Mobile UI/UX Guide](./MOBILE_UI_UX_GUIDE.md): panduan layout, kontrol sentuh, aksesibilitas, dan pemeriksaan layar mobile.
+- [Mobile UI/UX Roadmap](./MOBILE_UI_UX_ROADMAP.md): prioritas pengerjaan dan kriteria selesai untuk peningkatan mobile.
 
 ## Environment
 

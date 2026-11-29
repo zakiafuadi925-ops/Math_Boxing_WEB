@@ -11,12 +11,14 @@ Catatan perubahan penting untuk Math Boxing WEB. Semua perubahan di bawah masih 
 - Realtime matchmaking, Presence, dan event pertandingan melalui Socket.IO.
 - Skrip satu arah untuk memindahkan koleksi Supabase lama dan email akun Auth ke MongoDB.
 - Panduan agent, skill project, arsitektur, dan runbook migrasi.
+- Roadmap peningkatan UI/UX mobile.
 
 ### Changed
 
 - Frontend memakai API aplikasi dan adaptor Socket.IO sebagai batas layanan.
 - Konfigurasi runtime berpindah ke MongoDB dan Google OAuth. Environment Supabase hanya diperlukan saat menjalankan migrasi satu kali.
 - Login akun menjadi Google OAuth; password dan sesi Supabase tidak dipindahkan.
+- Header, navigasi tab, dan banner utama menu menyesuaikan ruang horizontal pada layar mobile.
 
 ### Removed
 

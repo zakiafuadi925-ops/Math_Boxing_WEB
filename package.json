@@ -9,7 +9,7 @@
     "migrate:supabase": "tsx scripts/migrateSupabaseToMongo.ts",
     "start": "node dist/server.cjs",
     "lint": "tsc --noEmit",
-    "preview": "vite preview --host 0.0.0.0 --port 3000"
+    "preview": "vite preview --host 0.0.0.0 --port 3002"
   },
   "dependencies": {
     "canvas-confetti": "^1.9.4",

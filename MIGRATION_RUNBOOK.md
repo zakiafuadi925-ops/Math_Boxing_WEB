@@ -83,7 +83,7 @@ Set environment runtime pada host Node:
 MONGODB_URI=<production-mongodb-uri>
 MONGODB_DATABASE=math_boxing
 APP_URL=https://<domain-aplikasi>
-PORT=3000
+PORT=3002
 GOOGLE_CLIENT_ID=<oauth-client-id>
 GOOGLE_CLIENT_SECRET=<oauth-client-secret>
 GOOGLE_CALLBACK_URL=https://<domain-aplikasi>/auth/google/callback

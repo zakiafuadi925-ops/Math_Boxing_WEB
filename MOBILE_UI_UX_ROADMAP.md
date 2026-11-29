@@ -1,0 +1,61 @@
+# Roadmap UI/UX Mobile
+
+Roadmap ini memecah panduan [MOBILE_UI_UX_GUIDE.md](./MOBILE_UI_UX_GUIDE.md) menjadi pekerjaan berurutan. Prioritas ditentukan dari dampak pada kemampuan pemain untuk melihat dan menggunakan kontrol inti.
+
+## P0 — Hilangkan konten yang terpotong
+
+**Status: selesai**
+
+- Audit menunjukkan header akun/aksi dan tab navigasi menu melampaui area layar pada lebar 390 CSS px. `overflow-x-hidden` menyembunyikan bagian yang keluar dari viewport.
+- Susun ulang header menjadi baris akun dan baris aksi pada layar sempit.
+- Buat tab navigasi empat kolom dengan label ringkas di mobile dan nama aksesibel.
+- Susun banner rank, tantangan harian, dan header ranking ke beberapa baris bila ruang horizontal terbatas.
+
+**Kriteria selesai:** pada lebar 320 dan 390 CSS px tidak ada kontrol menu utama yang keluar dari viewport; seluruh tab tetap dapat dipilih. Bounding box elemen dan screenshot sudah diperiksa pada kedua lebar tersebut.
+
+## P1 — Pastikan arena pertandingan muat
+
+**Status: berikutnya**
+
+- Periksa game pada portrait dengan viewport pendek dan landscape.
+- Pastikan status skor/timer, arena, soal, display input, numpad, serta tombol keluar tampil dan tidak bertumpuk.
+- Kurangi jarak dan dekorasi sebelum mengecilkan soal atau area input.
+- Uji safe area dan fullscreen native/simulasi.
+
+**Kriteria selesai:** pemain dapat membaca soal, memasukkan jawaban, dan melihat timer pada viewport 320×640, 360×740, 390×844, serta landscape 844×390.
+
+## P2 — Tingkatkan akurasi kontrol sentuh
+
+**Status: direncanakan**
+
+- Ukur target sentuh angka, CLR, minus, ENTER, emote, dan kontrol pertandingan.
+- Perbesar target yang paling sering salah ditekan; targetkan sekitar 44×44 CSS px bila ruang memungkinkan.
+- Pastikan area emote tidak menghalangi interaksi arena dan state locked/disabled jelas.
+
+**Kriteria selesai:** kontrol utama mudah ditekan pada layar kecil tanpa salah tekan yang umum, dan seluruh tombol tetap terlihat selama pertandingan.
+
+## P3 — Aksesibilitas viewport dan gerakan
+
+**Status: direncanakan**
+
+- Tinjau `maximum-scale=1.0` dan `user-scalable=no` pada `index.html`; pertahankan kemampuan zoom bila tidak ada alasan teknis teruji untuk membatasinya.
+- Tambahkan dukungan `prefers-reduced-motion` pada shake, kilatan, dan animasi dekoratif tanpa menghilangkan informasi status.
+- Pastikan focus indicator, urutan keyboard, label ikon, kontras, dan pesan status tetap baik.
+
+**Kriteria selesai:** zoom teks tidak memotong aksi utama; gerakan dapat dikurangi; kontrol tetap dapat digunakan dengan keyboard.
+
+## P4 — Validasi perangkat dan polish
+
+**Status: direncanakan**
+
+- Periksa halaman menu, matchmaking, game, login, hasil, dan dialog pada Safari iOS serta Chrome Android.
+- Periksa portrait/landscape, viewport pendek, safe area, keyboard virtual, koneksi lambat, dan prefers-reduced-motion.
+- Pantau performa Canvas/animasi pada perangkat kelas menengah.
+- Catat screenshot dan isu visual yang tersisa untuk prioritas berikutnya.
+
+**Kriteria selesai:** alur utama bisa diselesaikan pada perangkat mobile tanpa konten terpotong, kontrol tertutup, atau layout horizontal overflow.
+
+## Catatan validasi awal
+
+- Emulasi Chrome 390×844 menunjukkan `documentElement.scrollWidth` tetap 390, tetapi tombol header dan tab menyeberangi batas viewport lalu terklip. Karena itu pemeriksaan harus memeriksa bounding box elemen, bukan hanya scroll width.
+- Setelah setiap tahap, perbarui status dan kriteria di dokumen ini serta selaraskan [MOBILE_UI_UX_GUIDE.md](./MOBILE_UI_UX_GUIDE.md).

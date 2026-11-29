@@ -13,6 +13,7 @@ Math Boxing WEB adalah game matematika berbasis browser. Frontend menggunakan Re
 - `scripts/migrateSupabaseToMongo.ts`: migrasi satu kali dari Supabase lama; bukan bagian runtime aplikasi.
 - `supabase_schema.sql`: skema legacy untuk memahami sumber data migrasi. Aplikasi tidak menggunakannya.
 - `GameDesaignDocument_v2.md`: GDD yang mengikuti perilaku project.
+- `MOBILE_UI_UX_GUIDE.md` dan `MOBILE_UI_UX_ROADMAP.md`: standar dan prioritas peningkatan antarmuka mobile.
 
 ## Kontrak penyimpanan
 
